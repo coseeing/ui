@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
+import { expect, within } from "storybook/test"
 import { Table } from "./Table.js"
 
 /**
@@ -35,4 +36,44 @@ export const Playground: Story = {
       <Table {...args} />
     </div>
   ),
+}
+
+/**
+ * Narrow screen. With `minWidth` on the columns the table keeps readable
+ * column widths and scrolls inside the panel, rather than squeezing every
+ * cell down to one word per line. `caption` names the table and its scroll
+ * panel, which takes keyboard focus so it can be scrolled without a mouse.
+ */
+export const NarrowScroll: Story = {
+  args: {
+    caption: "文章列表",
+    columns: [
+      { key: "title", label: "文章標題", minWidth: "16rem" },
+      { key: "status", label: "狀態", minWidth: "8rem" },
+      { key: "updated", label: "更新日期", minWidth: "14rem" },
+      { key: "action", label: "動作", minWidth: "8rem" },
+    ],
+    rows: [
+      { title: "什麼是網頁無障礙？", status: "已發佈", updated: "2026-09-28 10:00", action: "管理" },
+      { title: "WCAG 2.2 新增了哪些準則", status: "已發佈", updated: "2026-09-27 10:00", action: "管理" },
+      { title: "用對 HTML 標籤就成功一半", status: "草稿", updated: "2026-09-26 10:00", action: "管理" },
+    ],
+  },
+  render: (args) => (
+    <div className="w-[33.5rem]">
+      <Table {...args} />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    const panel = canvas.getByRole("region", { name: "文章列表" })
+    // Columns kept their minimum widths, so the panel scrolls instead.
+    await expect(panel.scrollWidth).toBeGreaterThan(panel.clientWidth)
+    await expect(canvas.getByRole("table", { name: "文章列表" })).toBeInTheDocument()
+    // Keyboard users can reach (and so scroll) the panel. Checked without
+    // userEvent.tab(): moving real focus can race other stories' focus checks.
+    await expect(panel).toHaveAttribute("tabindex", "0")
+    panel.focus()
+    await expect(panel).toHaveFocus()
+  },
 }

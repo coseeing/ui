@@ -546,6 +546,34 @@ const [topics, setTopics] = useState<ComboboxOption[]>([])
 - Default strings are Traditional Chinese; override any of them through
   `labels` (see `ComboboxLabels`).
 
+### Accessibility hooks on components
+
+A few props exist purely so the rendered markup stays accessible; use them.
+
+- **Table** — `caption` names the table (visually hidden `<caption>`) and its
+  scroll panel, which is keyboard-focusable. Give columns a `minWidth` so a
+  wide table scrolls inside its panel on phones instead of squeezing every
+  column:
+
+  ```tsx
+  <Table
+    caption="文章列表"
+    columns={[{ key: "title", label: "文章標題", minWidth: "16rem" }, …]}
+    rows={rows}
+  />
+  ```
+
+- **Button** — `aria-label` names icon-only buttons (`icon` is decorative and
+  hidden from assistive technology), and `form` connects a submit button that
+  sits outside its `<form>`, e.g. in a Dialog's `actions`.
+
+### Typography utilities
+
+The `typography-*` styles are Tailwind utilities, so they take variants like
+any other: `tablet:typography-headline2`, `hover:typography-strong1`,
+`[&_h1]:typography-headline4` (handy for rendered Markdown). In Path B they
+are emitted when used; the prebuilt `styles.css` (Path A) ships all of them.
+
 ### Server Components
 
 The build preserves the module graph, so `"use client"` stays on just the

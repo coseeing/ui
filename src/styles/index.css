@@ -19,3 +19,8 @@
  * Paths are relative to this file. */
 @source "../components";
 @source "../lib";
+
+/* Typography styles are utilities (see typography.css), emitted only when
+ * used. Apps on the prebuilt stylesheet can't add their own sources, so ship
+ * every style. */
+@source inline("typography-{display1,display2,headline1,headline2,headline3,headline4,feature1,feature2,feature3,strong1,strong2,strong3,emphasised1,emphasised2,emphasised3,body1,body2,body3}");

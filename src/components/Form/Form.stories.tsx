@@ -65,6 +65,25 @@ export const InvalidInput: Story = {
   },
 }
 
+/** Input also takes the date and time types. */
+export const DateAndTimeInputs: Story = {
+  render: () => (
+    <div className="grid max-w-[40rem] gap-16">
+      <Field label="發布日期" htmlFor="publish">
+        <Input id="publish" type="datetime-local" />
+      </Field>
+      <Field label="活動日期" htmlFor="event-date">
+        <Input id="event-date" type="date" />
+      </Field>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    await expect(canvas.getByLabelText("發布日期")).toHaveAttribute("type", "datetime-local")
+    await expect(canvas.getByLabelText("活動日期")).toHaveAttribute("type", "date")
+  },
+}
+
 /**
  * `hint` and `error` are mutually exclusive: an error replaces the hint rather
  * than stacking under it, so the field never shows advice and a failure at once.

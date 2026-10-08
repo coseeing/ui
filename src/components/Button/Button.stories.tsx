@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import { expect, fireEvent, fn, userEvent, within } from "storybook/test"
+import { PlusIcon } from "../Icons/Icons.js"
 import { Button } from "./Button.js"
 
 /**
@@ -276,4 +277,89 @@ export const States: Story = {
       />
     </div>
   ),
+}
+
+/**
+ * Every small theme draws its outline with a real 1px border (not an inset
+ * box-shadow), so the stroke stays even on all four sides under browser zoom,
+ * and all small themes keep one outer size.
+ */
+export const SmallOutlineConsistency: Story = {
+  args: { children: "管理" },
+  render: (args) => (
+    <div className="flex gap-12">
+      {(["light", "dark", "greenStroke", "danger"] as const).map((theme) => (
+        <Button key={theme} {...args} variant="small" theme={theme}>
+          {theme}
+        </Button>
+      ))}
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const buttons = within(canvasElement).getAllByRole("button")
+    const heights = new Set(buttons.map((b) => b.getBoundingClientRect().height))
+    await expect(heights.size).toBe(1)
+    for (const b of buttons) {
+      const cs = getComputedStyle(b)
+      for (const side of ["Top", "Right", "Bottom", "Left"] as const) {
+        await expect(cs[`border${side}Width`]).toBe("1px")
+      }
+    }
+  },
+}
+
+/** Icon-only button: `icon` is decorative, `aria-label` names the button. */
+export const IconOnly: Story = {
+  render: () => (
+    <Button variant="small" theme="greenStroke" aria-label="新增文章" icon={<PlusIcon />} />
+  ),
+  play: async ({ canvasElement }) => {
+    const button = within(canvasElement).getByRole("button", { name: "新增文章" })
+    await expect(button.querySelector("[aria-hidden=true]")).not.toBeNull()
+  },
+}
+
+/** Icon before a visible label. */
+export const WithIcon: Story = {
+  args: { variant: "small", theme: "dark", icon: <PlusIcon />, children: "新增資料" },
+  play: async ({ canvasElement }) => {
+    await expect(within(canvasElement).getByRole("button", { name: "新增資料" })).toBeInTheDocument()
+  },
+}
+
+/**
+ * `form` lets a submit button live outside its <form> (page header, Dialog
+ * actions) and still submit it — including on Enter in a field.
+ */
+export const SubmitsFormById: Story = {
+  args: { variant: "small", theme: "dark", type: "submit", form: "story-form", children: "儲存" },
+  render: (args) => {
+    const onSubmit = fn()
+    return (
+      <div className="grid gap-12">
+        <form
+          id="story-form"
+          data-testid="form"
+          onSubmit={(e) => {
+            e.preventDefault()
+            onSubmit()
+            e.currentTarget.dataset.submitted = String(Number(e.currentTarget.dataset.submitted ?? 0) + 1)
+          }}
+        >
+          <label>
+            標題 <input name="title" />
+          </label>
+        </form>
+        <Button {...args} />
+      </div>
+    )
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    const form = canvas.getByTestId("form")
+    await userEvent.click(canvas.getByRole("button", { name: "儲存" }))
+    await expect(form.dataset.submitted).toBe("1")
+    await userEvent.type(canvas.getByRole("textbox", { name: "標題" }), "a{Enter}")
+    await expect(form.dataset.submitted).toBe("2")
+  },
 }

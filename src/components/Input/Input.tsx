@@ -25,7 +25,18 @@ type InputProps = Omit<
   React.InputHTMLAttributes<HTMLInputElement>,
   "type"
 > & {
-  type?: "text" | "email" | "password" | "tel" | "number" | "search" | "url"
+  type?:
+    | "text"
+    | "email"
+    | "password"
+    | "tel"
+    | "number"
+    | "search"
+    | "url"
+    | "date"
+    | "datetime-local"
+    | "time"
+    | "month"
   invalid?: boolean
 }
 
