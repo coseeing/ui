@@ -26,19 +26,25 @@ const variantStyles = {
     dark: "bg-teal-PRIMARY text-neutral-white hover:bg-teal-500 focus-visible:bg-teal-500 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-orange-PRIMARY",
   },
   small: {
-    base: "rounded-8 px-16 py-8",
+    // A real 1px border (not an inset ring) draws the outline: an inset
+    // box-shadow on a box at fractional pixels renders some sides 1 device px
+    // and others 2 under browser zoom, so the outline looked uneven. Every
+    // theme carries the border (transparent or fill-coloured where there is
+    // no visible outline) and the padding gives that 1px back, so all small
+    // buttons keep the same outer size as before.
+    base: "rounded-8 border border-solid px-[calc(1.6rem-1px)] py-[calc(0.8rem-1px)]",
     // Small Button - Light: teal fill, off-white label, warm-gray hairline border.
     light:
-      "bg-teal-PRIMARY text-bg-light-off-white ring-1 ring-inset ring-bg-warm-gray hover:bg-teal-500 focus-visible:bg-teal-500 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-orange-PRIMARY",
+      "border-bg-warm-gray bg-teal-PRIMARY text-bg-light-off-white hover:bg-teal-500 focus-visible:bg-teal-500 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-orange-PRIMARY",
     // Small Button - Dark: teal fill, off-white label, no border.
-    dark: "bg-teal-PRIMARY text-bg-light-off-white hover:bg-teal-500 focus-visible:bg-teal-500 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-orange-PRIMARY",
+    dark: "border-teal-PRIMARY bg-teal-PRIMARY text-bg-light-off-white hover:border-teal-500 hover:bg-teal-500 focus-visible:border-teal-500 focus-visible:bg-teal-500 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-orange-PRIMARY",
     // Small Button - GreenStroke: transparent, teal label + teal stroke, neutral hover fill.
     greenStroke:
-      "bg-transparent text-teal-PRIMARY ring-1 ring-inset ring-teal-PRIMARY hover:bg-neutral-beige-gray focus-visible:bg-neutral-beige-gray focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-teal-PRIMARY",
+      "border-teal-PRIMARY bg-transparent text-teal-PRIMARY hover:bg-neutral-beige-gray focus-visible:bg-neutral-beige-gray focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-teal-PRIMARY",
     // danger: not in Figma — extension for SSO destructive actions (logout/delete).
     // Uses red-600 (not red-PRIMARY) so white text meets WCAG AA (>=4.5:1).
     danger:
-      "bg-red-600 text-neutral-white hover:bg-red-700 focus-visible:bg-red-700 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-orange-PRIMARY",
+      "border-red-600 bg-red-600 text-neutral-white hover:border-red-700 hover:bg-red-700 focus-visible:border-red-700 focus-visible:bg-red-700 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-orange-PRIMARY",
   },
 } as const
 
@@ -99,9 +105,24 @@ type ButtonProps<V extends ButtonVariant = "primary"> = {
    */
   name?: string
   value?: string
+  /**
+   * Associates the button with a <form> elsewhere in the document (the form's
+   * id), so a submit button can sit outside the form — e.g. in a page header
+   * or a Dialog's `actions`. Ignored on the link branch.
+   */
+  form?: string
+  /**
+   * Accessible name. Required when the button has no visible text (icon-only),
+   * and useful when the visible text is ambiguous out of context (several
+   * "管理" buttons in a table).
+   */
+  "aria-label"?: string
+  /** Decorative icon before the label; hidden from assistive technology. */
+  icon?: React.ReactNode
   /** Widened to HTMLElement because this fires on the <a> branch too. */
   onClick?: React.MouseEventHandler<HTMLElement>
-  children: React.ReactNode
+  /** Visible label. Omit only for icon-only buttons, which need `aria-label`. */
+  children?: React.ReactNode
 }
 
 export function Button<V extends ButtonVariant = "primary">({
@@ -117,11 +138,25 @@ export function Button<V extends ButtonVariant = "primary">({
   isLoading = false,
   name,
   value,
+  form,
+  "aria-label": ariaLabel,
+  icon,
   onClick,
   children,
 }: ButtonProps<V>) {
   const classes = cn(buttonClasses(variant, theme), className)
   const isInert = disabled || isLoading
+
+  const content = (
+    <>
+      {icon && !isLoading ? (
+        <span aria-hidden="true" className={cn("inline-flex shrink-0", children != null && "mr-8")}>
+          {icon}
+        </span>
+      ) : null}
+      {children}
+    </>
+  )
 
   // Render as a link unless inert — a disabled <a> can't be inert, so fall
   // back to a real disabled <button>.
@@ -136,9 +171,10 @@ export function Button<V extends ButtonVariant = "primary">({
         current={current}
         {...(as ? { as } : {})}
         className={classes}
+        {...(ariaLabel ? { "aria-label": ariaLabel } : {})}
         onClick={onClick}
       >
-        {children}
+        {content}
       </Link>
     )
   }
@@ -148,6 +184,8 @@ export function Button<V extends ButtonVariant = "primary">({
       {...(id ? { id } : {})}
       {...(name ? { name } : {})}
       {...(value ? { value } : {})}
+      {...(form ? { form } : {})}
+      {...(ariaLabel ? { "aria-label": ariaLabel } : {})}
       className={classes}
       disabled={isInert}
       aria-disabled={isInert || undefined}
@@ -161,7 +199,7 @@ export function Button<V extends ButtonVariant = "primary">({
           className="mr-8 size-[1.4rem] shrink-0 animate-spin rounded-full border-2 border-current border-t-transparent"
         />
       ) : null}
-      {children}
+      {content}
     </button>
   )
 }
