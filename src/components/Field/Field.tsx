@@ -22,15 +22,30 @@ export function Label({
 }
 
 type ValidationMessageProps = {
-  variant?: "danger" | "success"
+  /** "info" is a neutral notice (e.g. 驗證碼已寄出), not a problem. */
+  variant?: "danger" | "success" | "info"
   /**
    * Set false when rendering inside an always-mounted live region (as Field
    * does) — a dynamically inserted role="alert" alone is unreliable.
+   * Danger announces as an alert, info as a polite status; success is silent.
    */
   announce?: boolean
   className?: string
   children: React.ReactNode
 }
+
+const ANNOUNCE_ROLE = { danger: "alert", success: undefined, info: "status" } as const
+
+// All meet WCAG AA on every brand surface — white, off-white, and beige:
+// red-600 is 6.13 / 5.69 / 4.95, green-800 is 5.98 / 5.55 / 4.83, and info's
+// teal-700 (the body text colour) 16.06 / 14.91 / 12.96. green-700 is NOT safe
+// here; it only passes on pure white (4.53) and drops to 4.21 on the page
+// background. See --color-green-800.
+const VARIANT_COLOR = {
+  danger: "text-red-600",
+  success: "text-green-800",
+  info: "text-teal-700",
+} as const
 
 export function ValidationMessage({
   variant = "danger",
@@ -40,16 +55,8 @@ export function ValidationMessage({
 }: ValidationMessageProps) {
   return (
     <p
-      role={announce && variant === "danger" ? "alert" : undefined}
-      className={cn(
-        "typography-body2",
-        // Both meet WCAG AA on every brand surface — white, off-white, and
-        // beige: red-600 is 6.13 / 5.69 / 4.95, green-800 is 5.98 / 5.55 / 4.83.
-        // green-700 is NOT safe here; it only passes on pure white (4.53) and
-        // drops to 4.21 on the page background. See --color-green-800.
-        variant === "danger" ? "text-red-600" : "text-green-800",
-        className,
-      )}
+      role={announce ? ANNOUNCE_ROLE[variant] : undefined}
+      className={cn("typography-body2", VARIANT_COLOR[variant], className)}
     >
       {children}
     </p>
