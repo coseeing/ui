@@ -89,12 +89,16 @@ export const ErrorReplacesHint: Story = {
   },
 }
 
-/** A standalone danger message announces itself; a success one does not. */
+/**
+ * A standalone danger message announces itself as an alert and an info one as
+ * a polite status; a success one does not announce.
+ */
 export const ValidationMessageRoles: Story = {
   render: () => (
     <div className="grid gap-8">
       <ValidationMessage variant="danger">Sign-in failed.</ValidationMessage>
       <ValidationMessage variant="success">Password updated.</ValidationMessage>
+      <ValidationMessage variant="info">A code was sent to your email.</ValidationMessage>
     </div>
   ),
   play: async ({ canvasElement }) => {
@@ -106,6 +110,10 @@ export const ValidationMessageRoles: Story = {
     )
     await expect(canvas.getByText("Password updated.")).not.toHaveAttribute(
       "role",
+    )
+    await expect(canvas.getByText("A code was sent to your email.")).toHaveAttribute(
+      "role",
+      "status",
     )
   },
 }
@@ -218,6 +226,9 @@ export const ValidationMessages: Story = {
       </ValidationMessage>
       <ValidationMessage variant="success">
         Your password was updated successfully.
+      </ValidationMessage>
+      <ValidationMessage variant="info">
+        A sign-in code was sent to your email.
       </ValidationMessage>
     </div>
   ),
