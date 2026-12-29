@@ -5,9 +5,11 @@ import { cn } from "../../lib/cn.js"
 import { PlusIcon } from "../Icons/Icons.js"
 import { iconButtonClasses } from "../Button/Button.js"
 
-// Dialog — design-system extension (not in Figma), styled in the brand
-// language: the auth-panel signature (white rounded-24 panel, orange top
-// accent, deep teal shadow) over the MemberCard-style teal backdrop blur.
+// Dialog — design-system extension (not in Figma). Same shell as Card (white,
+// rounded-24, warm-gray hairline, no accent bar) with a shadow over the
+// MemberCard-style teal backdrop blur, since it floats. Actions sit in a flush
+// footer bar, like FlowForm's submitLayout="footer"; with no body there is no
+// footer bar, and the actions sit in the white panel.
 // Built on the native <dialog> element, so focus trapping, ESC-to-close, and
 // inert background come from the platform; backdrop click also closes.
 
