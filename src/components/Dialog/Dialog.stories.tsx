@@ -7,10 +7,13 @@ import { Field, fieldDescribedBy } from "../Field/Field.js"
 import { Input } from "../Input/Input.js"
 
 /**
- * Dialog — design-system extension (not in Figma), in the brand language: the
- * auth-panel signature (white rounded panel, orange top accent) over a teal
- * blurred backdrop. Built on the native `<dialog>` element — focus trap, ESC,
- * and inert background come from the platform; backdrop click also closes.
+ * Dialog — design-system extension (not in Figma). Same shell as Card (white,
+ * rounded-24, warm-gray hairline, no accent bar) with a shadow over a teal
+ * blurred backdrop, since it floats. Actions sit in a flush footer bar, like
+ * FlowForm's `submitLayout="footer"`; with no body there is no footer bar, and
+ * the actions sit in the white panel. Built on the native `<dialog>` element —
+ * focus trap, ESC, and inert background come from the platform; backdrop
+ * click also closes.
  */
 const meta = {
   title: "Components/Dialog",
